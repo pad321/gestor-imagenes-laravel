@@ -5,13 +5,15 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens; // Importante para la sección de la API con Sanctum
 
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable; // Agregamos HasApiTokens aquí para cumplir con el laboratorio
 
     /**
      * The attributes that are mass assignable.
@@ -46,7 +48,11 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
-        public function albums()
+
+    /**
+     * Relación Eloquent ORM: Un Usuario tiene muchos Álbumes.
+     */
+    public function albums(): HasMany
     {
         return $this->hasMany(Album::class);
     }

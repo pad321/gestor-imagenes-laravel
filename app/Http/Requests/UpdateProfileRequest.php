@@ -1,39 +1,49 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests; 
 
-use App\Models\User;
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class UpdateProfileRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * ¿El usuario actual tiene permiso de hacer esta petición?
      */
     public function authorize(): bool
     {
-        return true;
+        // Solo usuarios autenticados pueden actualizar su perfil
+        return $this->user() !== null;
     }
 
     /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
+     * Reglas de validación.
      */
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
+            'name'  => ['required', 'string', 'max:255'],
             'email' => [
-                'required',
-                'string',
-                'lowercase',
-                'email',
-                'max:255',
-                Rule::unique(User::class)->ignore($this->user()->id),
+                'required', 'email',
+                Rule::unique('users', 'email')
+                    ->ignore($this->user()->id),
             ],
+            'password'              => ['nullable', 'string', 'min:8', 'confirmed'],
+            'password_confirmation' => ['nullable', 'string'],
+        ];
+    }
+
+    /**
+     * Mensajes de error personalizados (en español).
+     */
+    public function messages(): array
+    {
+        return [
+            'name.required'   => 'El nombre es obligatorio.',
+            'email.required'  => 'El correo electrónico es obligatorio.',
+            'email.unique'    => 'Este correo ya está registrado.',
+            'password.min'    => 'La contraseña debe tener mínimo 8 caracteres.',
+            'password.confirmed' => 'Las contraseñas no coinciden.',
         ];
     }
 }
